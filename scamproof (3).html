@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScamProof – Herken digitale fraude</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E8362A;
+    --red-dark: #B5271D;
+    --dark: #0F0F0F;
+    --dark-2: #1A1A1A;
+    --dark-3: #252525;
+    --white: #FFFFFF;
+    --green: #1D8C4E;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: var(--white); line-height: 1.6; font-size: 16px; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 3rem;
+    background: rgba(15,15,15,0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; color: var(--white); text-decoration: none; }
+  .nav-logo span { color: var(--red); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta { background: var(--red); color: var(--white); border: none; padding: 0.5rem 1.2rem; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: background 0.2s; text-decoration: none; }
+  .nav-cta:hover { background: var(--red-dark); }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 8rem 3rem 4rem; position: relative; overflow: hidden; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(232,54,42,0.15); border: 1px solid rgba(232,54,42,0.3); color: #FF7870; font-size: 0.8rem; font-weight: 500; padding: 0.35rem 0.9rem; border-radius: 100px; margin-bottom: 2rem; width: fit-content; }
+  .hero-badge::before { content: ''; width: 6px; height: 6px; background: var(--red); border-radius: 50%; animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.7); } }
+  .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(3rem, 8vw, 7rem); font-weight: 800; line-height: 1; letter-spacing: -0.04em; max-width: 900px; }
+  .hero h1 .accent { color: var(--red); }
+  .hero-sub { font-size: clamp(1rem, 2vw, 1.2rem); color: rgba(255,255,255,0.55); max-width: 560px; margin-top: 1.5rem; font-weight: 300; line-height: 1.8; }
+  .hero-btns { display: flex; gap: 1rem; margin-top: 2.5rem; flex-wrap: wrap; }
+  .btn-primary { background: var(--red); color: var(--white); border: none; padding: 0.85rem 2rem; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 500; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; }
+  .btn-primary:hover { background: var(--red-dark); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--white); border: 1px solid rgba(255,255,255,0.2); padding: 0.85rem 2rem; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 400; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.5); }
+  .hero-stat-row { display: flex; gap: 3rem; margin-top: 4rem; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 2.5rem; }
+  .hero-stat .num { font-family: 'Syne', sans-serif; font-size: 2.5rem; font-weight: 700; color: var(--red); letter-spacing: -0.03em; }
+  .hero-stat .lbl { font-size: 0.85rem; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .hero-bg-text { position: absolute; right: -1rem; top: 50%; transform: translateY(-50%); font-family: 'Syne', sans-serif; font-size: clamp(8rem, 20vw, 18rem); font-weight: 800; letter-spacing: -0.05em; color: rgba(255,255,255,0.02); user-select: none; pointer-events: none; line-height: 1; }
+
+  /* SECTIONS */
+  section { padding: 6rem 3rem; }
+  .section-label { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--red); margin-bottom: 0.75rem; }
+  .section-title { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+  .section-sub { color: rgba(255,255,255,0.5); max-width: 600px; margin-top: 1rem; font-weight: 300; line-height: 1.8; }
+
+  /* FRAUDE GRID */
+  #fraudes { background: var(--dark-2); }
+  .fraudes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5px; margin-top: 3rem; border: 1.5px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .fraude-card { background: var(--dark-3); padding: 2rem; transition: background 0.2s; cursor: default; }
+  .fraude-card:hover { background: #2a2a2a; }
+  .fraude-num { font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800; color: rgba(255,255,255,0.06); line-height: 1; margin-bottom: 0.5rem; }
+  .fraude-type { display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); background: rgba(232,54,42,0.12); padding: 0.3rem 0.7rem; border-radius: 4px; margin-bottom: 0.75rem; }
+  .fraude-card h3 { font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem; }
+  .fraude-card p { font-size: 0.9rem; color: rgba(255,255,255,0.55); line-height: 1.7; margin-bottom: 1rem; }
+  .fraude-example { background: rgba(255,255,255,0.04); border-left: 2px solid var(--red); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0; font-size: 0.85rem; color: rgba(255,255,255,0.7); font-style: italic; }
+  .fraude-tips { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .tip-item { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.85rem; color: rgba(255,255,255,0.6); }
+  .tip-item::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+
+  /* ONDERZOEK */
+  #onderzoek { background: var(--dark); }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .stat-card { background: var(--dark-2); border: 1px solid var(--border); border-radius: 12px; padding: 1.75rem; position: relative; overflow: hidden; }
+  .stat-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--red); }
+  .stat-card .big { font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800; color: var(--white); line-height: 1; letter-spacing: -0.04em; }
+  .stat-card .unit { font-size: 1.5rem; color: var(--red); }
+  .stat-card .desc { font-size: 0.85rem; color: rgba(255,255,255,0.45); margin-top: 0.6rem; line-height: 1.5; }
+  .chart-container { background: var(--dark-2); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; margin-top: 2rem; }
+  .chart-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 600; margin-bottom: 1.5rem; color: rgba(255,255,255,0.7); }
+  .bar-chart { display: flex; flex-direction: column; gap: 1rem; }
+  .bar-row { display: flex; align-items: center; gap: 1rem; }
+  .bar-label { font-size: 0.85rem; color: rgba(255,255,255,0.55); width: 160px; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 10px; background: rgba(255,255,255,0.06); border-radius: 100px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--red); border-radius: 100px; animation: growBar 1.2s ease-out forwards; }
+  @keyframes growBar { from { width: 0 !important; } }
+  .bar-pct { font-size: 0.85rem; font-weight: 600; color: var(--white); width: 40px; text-align: right; }
+
+  /* QUIZ */
+  #quiz { background: var(--dark-2); }
+  .quiz-wrapper { max-width: 720px; margin: 3rem auto 0; background: var(--dark-3); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+  .quiz-header { background: var(--red); padding: 1.5rem 2rem; display: flex; align-items: center; justify-content: space-between; }
+  .quiz-header h3 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; }
+  .quiz-progress-text { font-size: 0.85rem; opacity: 0.8; }
+  .quiz-progress-bar { height: 3px; background: rgba(255,255,255,0.25); }
+  .quiz-progress-fill { height: 100%; background: var(--white); transition: width 0.4s ease; }
+  .quiz-body { padding: 2rem; }
+  .quiz-q-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 0.75rem; }
+  .quiz-question { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 600; margin-bottom: 1.5rem; line-height: 1.4; }
+  .quiz-scenario { background: rgba(255,255,255,0.04); border-left: 2px solid rgba(255,255,255,0.15); padding: 1rem; border-radius: 0 8px 8px 0; font-size: 0.9rem; color: rgba(255,255,255,0.6); margin-bottom: 1.5rem; font-style: italic; line-height: 1.6; }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.75rem; }
+  .quiz-opt { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); padding: 0.85rem 1.1rem; border-radius: 8px; cursor: pointer; transition: all 0.18s; font-size: 0.95rem; color: rgba(255,255,255,0.8); text-align: left; font-family: 'DM Sans', sans-serif; }
+  .quiz-opt:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.25); }
+  .quiz-opt.correct { background: rgba(29,140,78,0.2); border-color: var(--green); color: #5CE89A; pointer-events: none; }
+  .quiz-opt.wrong { background: rgba(232,54,42,0.15); border-color: var(--red); color: #FF8080; pointer-events: none; }
+  .quiz-opt.disabled { pointer-events: none; opacity: 0.4; }
+  .quiz-feedback { margin-top: 1.2rem; padding: 1rem 1.2rem; border-radius: 8px; font-size: 0.9rem; line-height: 1.6; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.good { background: rgba(29,140,78,0.15); color: #5CE89A; }
+  .quiz-feedback.bad { background: rgba(232,54,42,0.12); color: #FF8080; }
+  .quiz-next-btn { margin-top: 1.5rem; background: var(--red); color: var(--white); border: none; padding: 0.7rem 1.5rem; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; cursor: pointer; display: none; }
+  .quiz-next-btn.show { display: block; }
+  .quiz-result { text-align: center; padding: 3rem 2rem; display: none; }
+  .quiz-result.show { display: block; }
+  .quiz-score-circle { width: 120px; height: 120px; border-radius: 50%; background: rgba(232,54,42,0.15); border: 3px solid var(--red); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+  .quiz-score-num { font-family: 'Syne', sans-serif; font-size: 2.5rem; font-weight: 800; color: var(--white); line-height: 1; }
+  .quiz-score-tot { font-size: 0.85rem; color: rgba(255,255,255,0.4); }
+  .quiz-result h3 { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 0.75rem; }
+  .quiz-result p { color: rgba(255,255,255,0.5); max-width: 400px; margin: 0 auto; }
+  .quiz-restart { margin-top: 1.5rem; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: var(--white); padding: 0.65rem 1.5rem; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+  .quiz-restart:hover { border-color: rgba(255,255,255,0.5); }
+
+  /* LESFICHE */
+  #lesfiche { background: var(--dark); }
+  .lesfiche-card { max-width: 720px; margin: 3rem auto 0; background: var(--dark-2); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+  .lesfiche-top { background: var(--dark-3); border-bottom: 1px solid var(--border); padding: 2rem; display: flex; align-items: center; gap: 1.5rem; }
+  .lesfiche-icon { width: 56px; height: 56px; background: rgba(232,54,42,0.15); border: 1px solid rgba(232,54,42,0.3); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; flex-shrink: 0; }
+  .lesfiche-meta h3 { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; }
+  .lesfiche-meta p { font-size: 0.85rem; color: rgba(255,255,255,0.4); margin-top: 4px; }
+  .lesfiche-content { padding: 2rem; }
+  .lesfiche-content h4 { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 1rem; }
+  .lesfiche-items { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .lesfiche-item { display: flex; align-items: flex-start; gap: 0.75rem; font-size: 0.9rem; color: rgba(255,255,255,0.65); line-height: 1.5; }
+  .lesfiche-item .num-badge { background: rgba(232,54,42,0.15); color: var(--red); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .download-btn { display: flex; align-items: center; gap: 0.75rem; background: var(--red); color: var(--white); border: none; padding: 1rem 1.5rem; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: all 0.2s; width: 100%; justify-content: center; }
+  .download-btn:hover { background: var(--red-dark); transform: translateY(-1px); }
+
+  /* FOOTER */
+  footer { background: var(--dark-3); border-top: 1px solid var(--border); padding: 3rem; text-align: center; }
+  .footer-logo { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.75rem; }
+  .footer-logo span { color: var(--red); }
+  footer p { font-size: 0.85rem; color: rgba(255,255,255,0.3); max-width: 500px; margin: 0 auto; line-height: 1.7; }
+  .footer-line { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-size: 0.78rem; color: rgba(255,255,255,0.2); }
+
+  /* ANIMATIONS */
+  .fade-up { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .hero { padding: 6rem 1.5rem 3rem; }
+    .hero-stat-row { gap: 2rem; }
+    .lesfiche-top { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#home">Scam<span>Proof</span></a>
+  <ul class="nav-links">
+    <li><a href="#fraudes">Fraude-types</a></li>
+    <li><a href="#onderzoek">Onderzoek</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+    <li><a href="#lesfiche">Lesfiche</a></li>
+  </ul>
+  <a href="#quiz" class="nav-cta">Test jezelf →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-badge">Eindproject Cybersecurity Awareness</div>
+  <h1>Ken jij de<br><span class="accent">gevaren</span><br>online?</h1>
+  <p class="hero-sub">ScamProof helpt jongeren en leerkrachten om digitale fraude te herkennen — van smishing en phishing tot romance scams en CEO-fraude.</p>
+  <div class="hero-btns">
+    <a href="#fraudes" class="btn-primary">Ontdek de fraudes</a>
+    <a href="#quiz" class="btn-ghost">Doe de quiz</a>
+  </div>
+  <div class="hero-stat-row">
+    <div class="hero-stat">
+      <div class="num">71%</div>
+      <div class="lbl">kende "smishing"<br>niet — eigen rondvraag</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">1 op 3</div>
+      <div class="lbl">zou buiten Vinted<br>betalen (scam-risico)</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">85%</div>
+      <div class="lbl">ontving al een<br>verdacht bericht</div>
+    </div>
+  </div>
+  <div class="hero-bg-text">SCAM</div>
+</section>
+
+<!-- FRAUDES -->
+<section id="fraudes">
+  <div class="section-label">Top 10 fraudes</div>
+  <h2 class="section-title">De gevaarlijkste<br>trucs voor jongeren</h2>
+  <p class="section-sub">Gebaseerd op eigen onderzoek: een rondvraag bij jongeren, vrienden en familie over digitale veiligheid.</p>
+
+  <div class="fraudes-grid fade-up">
+
+    <div class="fraude-card">
+      <div class="fraude-num">01</div>
+      <div class="fraude-type">Marktplaats</div>
+      <h3>Vinted &amp; Marketplace-fraude</h3>
+      <p>Een koper of verkoper vraagt om buiten de officiële betaalmethode te betalen, of stuurt een neppakket. Zodra je buiten het platform betaalt, heb je geen bescherming meer.</p>
+      <div class="fraude-example">"Kan je via Payconiq buiten Vinted betalen? Dan hoef je geen commissie te betalen!"</div>
+      <div class="fraude-tips">
+        <div class="tip-item">Betaal altijd via het officiële platform</div>
+        <div class="tip-item">Controleer reviews van de verkoper</div>
+        <div class="tip-item">Te goede prijs = verdacht</div>
+      </div>
+    </div>
+
+    <div class="fraude-card">
+      <div class="fraude-num">02</div>
+      <div class="fraude-type">Berichten</div>
+      <h3>WhatsApp-fraude (vriend-in-nood)</h3>
+      <p>Iemand doet zich voor als een vriend of familielid met een nieuw nummer. Ze vragen dringend geld omdat ze in de problemen zitten — maar het is een oplichter.</p>
+      <div class="fraude-example">"Hoi mama, ik heb een nieuw nummer. Kan je me snel €200 sturen? Ik leg het later uit."</div>
+      <div class="fraude-tips">
+        <div class="tip-item">Bel de persoon terug op het oude nummer</div>
+        <div class="tip-item">Stel een persoonlijke vraag die alleen zij weten</div>
+        <div class="tip-item">Stuur nooit geld zonder verificatie</div>
+      </div>
+    </div>
+
+    <div class="fraude-card">
+      <div class="fraude-num">03</div>
+      <div class="fraude-type">SMS / Smishing</div>
+      <h3>Smishing</h3>
+      <p>Smishing = SMS + phishing. Je ontvangt een nep-sms die afkomstig lijkt van bpost, je bank of de overheid. De link leidt naar een nepwebsite die je gegevens of geld steelt.</p>
+      <div class="fraude-example">"Uw pakket kon niet worden bezorgd. Betaal €1,95 leveringstoeslag via: bpost-levering.be/betaal"</div>
+      <div class="fraude-tips">
+        <div class="tip-item">Klik nooit op links in sms-berichten</div>
+        <div class="tip-item">Ga zelf naar de officiële website</div>
+        <div class="tip-item">Controleer het webadres goed (bpost.be ≠ bpost-levering.be)</div>
+      </div>
+    </div>
+
+    <div class="fraude-card">
+      <div class="fraude-num">04</div>
+      <div class="fraude-type">Email</div>
+      <h3>Phishing (e-mail)</h3>
+      <p>Nep-emails die lijken op officiële instanties zoals je bank, Itsme of de overheid. Ze bevatten links naar nepdomeinen om je wachtwoord of bankgegevens te stelen.</p>
+      <div class="fraude-example">"Uw Belfius-account is geblokkeerd. Klik hier om uw identiteit te verifiëren binnen 24 uur."</div>
+      <div class="fraude-tips">
+        <div class="tip-item">Controleer het e-mailadres van de afzender</div>
+        <div class="tip-item">Banken vragen nooit je wachtwoord via e-mail</div>
+        <div class="tip-item">Zweef over de link voor je klikt</div>
+      </div>
+    </div>
+
+    <div class="fraude-card">
+      <div class="fraude-num">05</div>
+      <div class="fraude-type">Social Media</div>
+      <h3>Nep-wedstrijden &amp; giveaways</h3>
+      <p>Valse Instagram of TikTok-accounts beloven grote prijzen. Om te winnen moet je persoonlijke gegevens invullen, vrienden taggen, of zelfs een kleine bijdrage betalen.</p>
+      <div class="fraude-example">"Gefeliciteerd! Jij bent geselecteerd voor onze giveaway van €500. Vul hier je gegevens in!"</div>
+      <div class="fraude-tips">
+        <div class="tip-item">Controleer of het account geverifieerd is (blauwe vink)</div>
+        <div class="tip-item">Echte winsten vragen nooit om een betaling</div>
+        <div class="tip-item">Deel nooit je ID of bankgegevens</div>
+      </div>
+    </div>
+
+    <div class="fraude-card">
+      <div class="fraude-num">06</div>
+      <div class="fraude-type">Gaming</div>
+      <h3>Gaming-scams (in-game items)</h3>
+      <p>Nep-aanbiedingen voor gratis V-Bucks, Robux of andere in-game valuta. Ze vragen je accountgegevens of leiden je naar nep-websites die je account stelen.</p>
+      <div class="fraude-example">"Gratis 10.000 V-Bucks! Log in via onze speciale link en claim je gratis V-Bucks binnen 5 minuten!"</div>
+      <div class="fraude-tips">
+        <div class="tip-item">Gratis in-game valuta bestaat niet officieel</div>
+        <div class="tip-item">Deel nooit je wachtwoord, ook niet met vrienden</div>
+        <div class="tip-item">Koop alleen via officiële stores</div>
+      </div>
+    </div>
+
+    <div class="fraude-card">
+      <div class="fraude-num">07</div>
+      <div class="fraude-type">Romantiek</div>
+      <h3>Romance Scam (liefdesfraude)</h3>
+      <p>Een nepprofiel op dating-apps of social media bouwt weken of maanden een vertrouwensrelatie op. Eens je gehecht bent, vragen ze om geld voor een "noodsituatie" of vliegticket.</p>
+      <div class="fraude-example">"Ik wil je zo graag ontmoeten, maar mijn vliegticket is te duur. Kan jij me helpen? Ik geef alles terug als ik er ben."</div>
+      <div class="fraude-tips">
+        <div class="tip-item">Doe een omgekeerde beeldzoekactie op het profielfoto</div>
+        <div class="tip-item">Video-call weigeren = groot alarm</div>
+        <div class="tip-item">Stuur nooit geld naar iemand die je niet persoonlijk kent</div>
+      </div>
+    </div>
+
+    <div class="fraude-card">
+      <div class="fraude-num">08</div>
+      <div class="fraude-type">Bedrijf</div>
+      <h3>CEO-fraude (zakelijke fraude)</h3>
+      <p>Een oplichter doet zich voor als de CEO of directeur van een bedrijf en vraagt een medewerker om dringend een grote som geld over te schrijven naar een "geheime" rekening.</p>
+      <div class="fraude-example">"Dit is de CEO. Ik zit in vergadering en kan niet gebeld worden. Schrijf dringend €15.000 over naar deze rekening. Vertel het aan niemand."</div>
+      <div class="fraude-tips">
+        <div class="tip-item">Verifieer altijd via een tweede kanaal (telefonisch)</div>
+        <div class="tip-item">Geheimhouding is een rode vlag</div>
+        <div class="tip-item">Grote betalingen vereisen altijd meerdere handtekeningen</div>
+      </div>
+    </div>
+
+    <div class="fraude-card">
+      <div class="fraude-num">09</div>
+      <div class="fraude-type">Identiteit</div>
+      <h3>Identiteitsfraude</h3>
+      <p>Oplichters gebruiken gestolen persoonlijke gegevens (naam, adres, ID-nummer) om op jouw naam leningen aan te vragen, abonnementen af te sluiten of aankopen te doen.</p>
+      <div class="fraude-example">"Stuur ons een foto van je identiteitskaart voor- en achterkant om je account te verifiëren."</div>
+      <div class="fraude-tips">
+        <div class="tip-item">Stuur nooit een foto van je ID-kaart online</div>
+        <div class="tip-item">Controleer regelmatig je kredietstatus</div>
+        <div class="tip-item">Gebruik unieke wachtwoorden per website</div>
+      </div>
+    </div>
+
+    <div class="fraude-card">
+      <div class="fraude-num">10</div>
+      <div class="fraude-type">Technisch</div>
+      <h3>Valse technische ondersteuning</h3>
+      <p>Een pop-up of telefoontje waarschuwt dat je computer geïnfecteerd is met een virus. Ze vragen je afstandsbeheer te geven of software te installeren om het "probleem op te lossen".</p>
+      <div class="fraude-example">"Wij zijn Microsoft Support. Onze systemen detecteren een gevaarlijk virus op uw pc. Installeer dit programma zodat wij het kunnen oplossen."</div>
+      <div class="fraude-tips">
+        <div class="tip-item">Microsoft belt nooit zomaar op</div>
+        <div class="tip-item">Geef nooit afstandstoegang aan vreemden</div>
+        <div class="tip-item">Sluit de pop-up via taakbeheer als je hem niet kan sluiten</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ONDERZOEK -->
+<section id="onderzoek">
+  <div class="section-label">Eigen onderzoek</div>
+  <h2 class="section-title">Wat zeggen<br>de cijfers?</h2>
+  <p class="section-sub">Ik voerde een rondvraag uit via Google Forms bij 21 jongeren, vrienden en familieleden om hun kennis over digitale fraude te meten. De resultaten waren opvallend.</p>
+
+  <div class="stats-grid fade-up">
+    <div class="stat-card">
+      <div class="big">21</div>
+      <div class="desc">deelnemers aan de rondvraag — jongeren, vrienden en familie</div>
+    </div>
+    <div class="stat-card">
+      <div class="big">71<span class="unit">%</span></div>
+      <div class="desc">had nog nooit van "smishing" gehoord</div>
+    </div>
+    <div class="stat-card">
+      <div class="big">85<span class="unit">%</span></div>
+      <div class="desc">heeft al minstens één verdacht bericht ontvangen</div>
+    </div>
+    <div class="stat-card">
+      <div class="big">66<span class="unit">%</span></div>
+      <div class="desc">wil een website over fraude en hun kenmerken als hulpmiddel</div>
+    </div>
+  </div>
+
+  <!-- Grafiek 1: Wat doen mensen bij een buitenlands nummer -->
+  <div class="chart-container fade-up">
+    <div class="chart-title">Wat doe je bij een onbekend buitenlands telefoontje? (21 deelnemers)</div>
+    <div class="bar-chart">
+      <div class="bar-row"><div class="bar-label">Ik neem niet op</div><div class="bar-track"><div class="bar-fill" style="width:42.9%"></div></div><div class="bar-pct">42.9%</div></div>
+      <div class="bar-row"><div class="bar-label">Ik bel later terug</div><div class="bar-track"><div class="bar-fill" style="width:33.3%"></div></div><div class="bar-pct">33.3%</div></div>
+      <div class="bar-row"><div class="bar-label">Ik neem op</div><div class="bar-track"><div class="bar-fill" style="width:23.8%"></div></div><div class="bar-pct">23.8%</div></div>
+    </div>
+    <p style="font-size:0.78rem;color:rgba(255,255,255,0.25);margin-top:1.2rem;">⚠️ 23.8% neemt op bij een onbekend buitenlands nummer — een risico voor vishing-fraude.</p>
+  </div>
+
+  <!-- Grafiek 2: Vinted buiten app betalen -->
+  <div class="chart-container fade-up">
+    <div class="chart-title">Iemand op Vinted vraagt om buiten de app te betalen. Wat doe je?</div>
+    <div class="bar-chart">
+      <div class="bar-row"><div class="bar-label">Ik doe het niet</div><div class="bar-track"><div class="bar-fill" style="width:61.9%"></div></div><div class="bar-pct">61.9%</div></div>
+      <div class="bar-row"><div class="bar-label">Ik doe het wel</div><div class="bar-track"><div class="bar-fill" style="width:33.3%"></div></div><div class="bar-pct">33.3%</div></div>
+      <div class="bar-row"><div class="bar-label">Ik weet het niet</div><div class="bar-track"><div class="bar-fill" style="width:4.8%"></div></div><div class="bar-pct">4.8%</div></div>
+    </div>
+    <p style="font-size:0.78rem;color:rgba(255,255,255,0.25);margin-top:1.2rem;">⚠️ 1 op 3 zou buiten de app betalen — en zo alle kopersbescherming verliezen.</p>
+  </div>
+
+  <!-- Grafiek 3: Phishing mail van bank -->
+  <div class="chart-container fade-up">
+    <div class="chart-title">Je krijgt een e-mail van "je bank" met een link. Wat doe je?</div>
+    <div class="bar-chart">
+      <div class="bar-row"><div class="bar-label">Check eerst of de mail echt is</div><div class="bar-track"><div class="bar-fill" style="width:38.1%"></div></div><div class="bar-pct">38.1%</div></div>
+      <div class="bar-row"><div class="bar-label">Ik vul mijn gegevens in</div><div class="bar-track"><div class="bar-fill" style="width:33.3%"></div></div><div class="bar-pct">33.3%</div></div>
+      <div class="bar-row"><div class="bar-label">Ik negeer de mail</div><div class="bar-track"><div class="bar-fill" style="width:28.6%"></div></div><div class="bar-pct">28.6%</div></div>
+    </div>
+    <p style="font-size:0.78rem;color:rgba(255,255,255,0.25);margin-top:1.2rem;">⚠️ 33.3% zou direct zijn gegevens invullen in een phishing-mail — een ernstig risico.</p>
+  </div>
+
+  <!-- Grafiek 4: Hoe herkennen ze een nepbericht (meerkeuze) -->
+  <div class="chart-container fade-up">
+    <div class="chart-title">Waar let jij op om een nepbericht te herkennen? (meerdere antwoorden mogelijk)</div>
+    <div class="bar-chart">
+      <div class="bar-row"><div class="bar-label">Onbekende afzender</div><div class="bar-track"><div class="bar-fill" style="width:81%"></div></div><div class="bar-pct">81%</div></div>
+      <div class="bar-row"><div class="bar-label">Rare link</div><div class="bar-track"><div class="bar-fill" style="width:71.4%"></div></div><div class="bar-pct">71.4%</div></div>
+      <div class="bar-row"><div class="bar-label">Dringende toon</div><div class="bar-track"><div class="bar-fill" style="width:61.9%"></div></div><div class="bar-pct">61.9%</div></div>
+      <div class="bar-row"><div class="bar-label">Spelfouten</div><div class="bar-track"><div class="bar-fill" style="width:47.6%"></div></div><div class="bar-pct">47.6%</div></div>
+      <div class="bar-row"><div class="bar-label">Ik let daar niet op</div><div class="bar-track"><div class="bar-fill" style="width:42.9%"></div></div><div class="bar-pct">42.9%</div></div>
+    </div>
+    <p style="font-size:0.78rem;color:rgba(255,255,255,0.25);margin-top:1.2rem;">⚠️ 42.9% let helemaal niet op waarschuwingssignalen — dit is net de groep die het meeste risico loopt.</p>
+  </div>
+
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="section-label">Interactief</div>
+  <h2 class="section-title">Test je kennis</h2>
+  <p class="section-sub">Tien situaties uit het echte leven. Ben jij écht scam-proof? Doe de quiz en ontdek het.</p>
+
+  <div class="quiz-wrapper fade-up">
+    <div class="quiz-header">
+      <h3>🔍 Scam of niet?</h3>
+      <span class="quiz-progress-text" id="qProgressText">Vraag 1 van 10</span>
+    </div>
+    <div class="quiz-progress-bar">
+      <div class="quiz-progress-fill" id="qProgressFill" style="width:10%"></div>
+    </div>
+    <div class="quiz-body" id="quizBody">
+      <div class="quiz-q-label" id="qLabel">Situatie</div>
+      <div class="quiz-question" id="qQuestion"></div>
+      <div class="quiz-scenario" id="qScenario"></div>
+      <div class="quiz-options" id="qOptions"></div>
+      <div class="quiz-feedback" id="qFeedback"></div>
+      <button class="quiz-next-btn" id="qNextBtn" onclick="nextQuestion()">Volgende vraag →</button>
+    </div>
+    <div class="quiz-result" id="quizResult">
+      <div class="quiz-score-circle">
+        <div class="quiz-score-num" id="finalScore">0</div>
+        <div class="quiz-score-tot">/ 10</div>
+      </div>
+      <h3 id="resultTitle">Resultaat</h3>
+      <p id="resultMsg"></p>
+      <button class="quiz-restart" onclick="restartQuiz()">↺ Opnieuw proberen</button>
+    </div>
+  </div>
+</section>
+
+<!-- LESFICHE -->
+<section id="lesfiche">
+  <div class="section-label">Voor leerkrachten</div>
+  <h2 class="section-title">Gratis lesfiche<br>voor in de klas</h2>
+  <p class="section-sub">Speciaal voor leerkrachten ICT en Maatschappelijke Vorming: een kant-en-klare fiche met opdrachten over digitale veiligheid.</p>
+
+  <div class="lesfiche-card fade-up">
+    <div class="lesfiche-top">
+      <div class="lesfiche-icon">📄</div>
+      <div class="lesfiche-meta">
+        <h3>ScamProof – Lesfiche Digitale Veiligheid</h3>
+        <p>Geschikt voor 1ste &amp; 2de graad middelbaar · ICT / Maatschappelijke Vorming · 50 min</p>
+      </div>
+    </div>
+    <div class="lesfiche-content">
+      <h4>Wat staat erin</h4>
+      <div class="lesfiche-items">
+        <div class="lesfiche-item"><div class="num-badge">1</div><div>Theorie: uitleg van de 10 meest voorkomende scams voor jongeren in eenvoudige taal</div></div>
+        <div class="lesfiche-item"><div class="num-badge">2</div><div>Groepsopdracht: analyseer 3 echte screenshots en beslis: scam of niet?</div></div>
+        <div class="lesfiche-item"><div class="num-badge">3</div><div>Discussievragen voor de klas: wat zou jij doen als het jou overkwam?</div></div>
+        <div class="lesfiche-item"><div class="num-badge">4</div><div>Praktische tips: wat doe je als je toch opgelicht bent? (melden bij CCCS, bankkaart blokkeren)</div></div>
+        <div class="lesfiche-item"><div class="num-badge">5</div><div>Link naar deze website &amp; de online quiz voor een interactieve afsluiting</div></div>
+      </div>
+      <button class="download-btn" onclick="downloadLesfiche()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download de gratis lesfiche (PDF)
+      </button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Scam<span>Proof</span></div>
+  <p>Een educatief eindproject over digitale veiligheid voor jongeren en leerkrachten. Gebouwd met HTML, CSS en JavaScript.</p>
+  <div class="footer-line">© 2025 ScamProof · Eindproject Hoofdvak · Bronnen: CCCS, Safeonweb.be, eigen rondvraag</div>
+</footer>
+
+<script>
+const questions = [
+  {
+    scenario: "Je verkoopt sneakers op Vinted voor €80. Een koper stuurt je een bericht: 'Ik koop ze! Maar kan je even je Payconiq-nummer sturen? Dan betaal ik direct en moeten we geen commissie betalen aan Vinted.'",
+    question: "Is dit een scam?",
+    options: ["Ja, dit is zeker een scam", "Nee, dit is normaal en handig", "Misschien, maar het lijkt wel oké"],
+    correct: 0,
+    feedback: "Correct! Dit is een klassieke Vinted-scam. Zodra je buiten het platform betaalt, verlies je alle bescherming. De koper kan de betaling terugdraaien nadat jij de schoenen hebt verzonden. Betaal altijd via het officiële systeem."
+  },
+  {
+    scenario: "Je krijgt een sms: 'Uw pakket (BE28471) kon niet worden bezorgd. Betaal €1,95 leveringstoeslag via: bpost-levering.be/betaal'. Je verwacht inderdaad een pakket.",
+    question: "Dit is een voorbeeld van smishing. Wat doe je?",
+    options: ["Op de link klikken en €1,95 betalen, het is maar een klein bedrag", "De link negeren en zelf naar bpost.be gaan om het pakket op te zoeken", "Antwoorden op de sms om meer informatie te vragen"],
+    correct: 1,
+    feedback: "Correct! Smishing = SMS-phishing. Klik nooit op links in sms-berichten van onbekenden. Het webadres 'bpost-levering.be' is nep — het echte adres is bpost.be. Deze site steelt je bankgegevens zodra je betaalt."
+  },
+  {
+    scenario: "Je krijgt een WhatsApp-bericht van een onbekend nummer: 'Hoi mama, ik heb een nieuw nummer. Ik zit bij de tandarts en moet €350 betalen maar mijn bankapp werkt niet. Kan jij even betalen? Geef het morgen terug ❤️'",
+    question: "Wat doe je?",
+    options: ["Snel betalen, mijn kind heeft hulp nodig!", "Bellen naar het OUDE nummer van je kind voor je iets doet", "Een berichtje terugsturen met vragen"],
+    correct: 1,
+    feedback: "Correct! Bel altijd het oude nummer. Dit is de 'vriend-in-nood'-fraude. Oplichters sturen dit naar honderden nummers tegelijk. Echte noodsituaties vereisen geen directe bankoverschrijving — er zijn altijd andere opties."
+  },
+  {
+    scenario: "Op Instagram zie je een profiel '@nike.belgium.giveaway' (4.800 volgers, geen blauwe vink): 'GIVEAWAY! We geven 10 paar Air Max weg. Tag 3 vrienden, volg ons en stuur ons een foto van je ID-kaart om je deelname te bevestigen.'",
+    question: "Wat doe je?",
+    options: ["Meedoen, Nike is een betrouwbaar merk", "Negeren, dit is duidelijk fraude", "Meedoen maar geen ID-kaart sturen"],
+    correct: 1,
+    feedback: "Correct! Grote merken communiceren via geverifieerde accounts met een blauwe vink. Ze vragen NOOIT je ID-kaart. Dit is identiteitsfraude: ze willen jouw gegevens om op jouw naam rekeningen te openen of leningen aan te vragen."
+  },
+  {
+    scenario: "Je krijgt een e-mail van 'noreply@belfius-secure.com': 'Uw rekening is tijdelijk geblokkeerd wegens verdachte activiteit. Klik hier om uw identiteit te bevestigen binnen 24 uur, anders wordt uw rekening permanent gesloten.'",
+    question: "Wat doe je?",
+    options: ["Snel klikken, ik wil mijn rekening niet verliezen", "De e-mail negeren en zelf inloggen via de officiële Belfius-app", "Antwoorden op de e-mail om te vragen of het echt is"],
+    correct: 1,
+    feedback: "Correct! Dit is phishing. Het e-mailadres 'belfius-secure.com' is nep — het echte domein is belfius.be. Banken blokkeren nooit je rekening via e-mail zonder schriftelijke brief. Log altijd in via de officiële app of website, nooit via een link in een e-mail."
+  },
+  {
+    scenario: "Je speelt Fortnite en een 'vriend' in de game chat stuurt je een link: 'Klik hier voor gratis 13.500 V-Bucks! Je moet gewoon je Epic Games login invullen op de site.'",
+    question: "Wat doe je?",
+    options: ["Invullen, 13.500 V-Bucks is €100 waard!", "De link negeren, dit is een accountdiefstal-poging", "Alleen kijken hoe de site eruitziet, maar niets invullen"],
+    correct: 1,
+    feedback: "Correct! Gratis V-Bucks bestaan niet via externe sites. Als je je login invult, stelen ze je account onmiddellijk. Zelfs optie C is riskant — sommige sites installeren malware enkel door ze te bezoeken. Koop V-Bucks alleen via de officiële Epic Games store."
+  },
+  {
+    scenario: "Je bent al 6 weken aan het chatten met iemand die je ontmoette op Instagram. Ze zien er perfect uit, sturen je elke dag berichten, maar weigeren steeds te video-callen. Nu vragen ze €300 voor een vliegticket om jou te bezoeken.",
+    question: "Wat is dit hoogstwaarschijnlijk?",
+    options: ["Een echte relatie, ze zijn gewoon verlegen voor video", "Een romance scam, je moet niet betalen", "Misschien echt, ik stuur de helft"],
+    correct: 1,
+    feedback: "Correct! Dit zijn klassieke signalen van een romance scam: perfecte profielfoto's, intense dagelijkse aandacht, weigeren te video-callen én plots geld vragen. Doe een omgekeerde Google-beeldzoekactie op de profielfoto — je vindt ze vaak terug als gestolen foto's."
+  },
+  {
+    scenario: "Je werkt als stagiair op een kantoor. Je krijgt een e-mail van het e-mailadres van de CEO: 'Ik zit in een vertrouwelijke vergadering. Schrijf dringend €8.000 over naar dit rekeningnummer voor een geheime acquisitie. Vertel dit aan niemand en doe het voor 16u.'",
+    question: "Wat doe je?",
+    options: ["Doen wat de CEO vraagt, het is mijn baas", "De CEO persoonlijk opbellen of naar zijn bureau gaan om te bevestigen", "Een mail terugsturen naar hetzelfde adres om te bevestigen"],
+    correct: 1,
+    feedback: "Correct! Dit is CEO-fraude. De instructies 'geheimhouding' en 'dringend' zijn grote rode vlaggen. Het e-mailadres kan vervalst zijn. Verifieer ALTIJD grote betalingsopdrachten via telefoon of persoonlijk contact. Antwoorden op dezelfde e-mail helpt niet — de oplichter leest dat ook."
+  },
+  {
+    scenario: "Terwijl je surft verschijnt er een grote pop-up: '⚠️ VIRUS GEVONDEN! Uw computer is geïnfecteerd. Bel onmiddellijk onze Microsoft-support: 0800-XXXXX om uw bestanden te redden!' De pop-up kan je niet sluiten.",
+    question: "Wat doe je?",
+    options: ["Bellen naar het nummer, Microsoft wil mij helpen", "Het nummer NIET bellen en de browser sluiten via taakbeheer (Ctrl+Alt+Del)", "Alleen even kijken wat ze zeggen, maar niets doen"],
+    correct: 1,
+    feedback: "Correct! Microsoft belt of stuurt NOOIT pop-ups. Dit is valse technische ondersteuning — als je belt, vragen ze om afstandstoegang tot je pc en installeren ze malware of vragen ze betaling. Sluit de browser via taakbeheer (Ctrl+Alt+Del → Taakbeheer → browser beëindigen)."
+  },
+  {
+    scenario: "Je ontvangt een telefoontje: 'Goedemiddag, u spreekt met de Federale Politie. Uw naam komt voor in een onderzoek naar witwassen. Om uw onschuld te bewijzen moet u €500 storten op een 'veilige rekening' die wij voor u aanmaken. Doe dit vandaag nog.'",
+    question: "Wat doe je?",
+    options: ["Betalen, ik wil niet in de problemen komen met de politie", "Ophangen, de echte politie vraagt nooit geld via de telefoon", "Vragen om een betalingsuitstel van een week"],
+    correct: 1,
+    feedback: "Correct! De echte politie vraagt NOOIT geld via de telefoon. Dit is 'vishing' (voice phishing). Oplichters spelen in op angst voor autoriteiten. Hang onmiddellijk op en bel zelf de politie via het officiële nummer 101 als je twijfelt. Meld dit ook bij de CCCS (Centrum voor Cybersecurity België)."
+  }
+];
+
+let current = 0, score = 0, answered = false;
+
+function renderQuestion() {
+  const q = questions[current];
+  answered = false;
+  document.getElementById('qProgressText').textContent = `Vraag ${current + 1} van ${questions.length}`;
+  document.getElementById('qProgressFill').style.width = `${((current + 1) / questions.length) * 100}%`;
+  document.getElementById('qLabel').textContent = `Situatie ${current + 1}`;
+  document.getElementById('qQuestion').textContent = q.question;
+  document.getElementById('qScenario').textContent = q.scenario;
+
+  const optContainer = document.getElementById('qOptions');
+  optContainer.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i);
+    optContainer.appendChild(btn);
+  });
+
+  const feedback = document.getElementById('qFeedback');
+  feedback.className = 'quiz-feedback';
+  feedback.textContent = '';
+
+  const nextBtn = document.getElementById('qNextBtn');
+  nextBtn.className = 'quiz-next-btn';
+  nextBtn.textContent = current < questions.length - 1 ? 'Volgende vraag →' : 'Bekijk mijn resultaat →';
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  document.querySelectorAll('.quiz-opt').forEach((btn, i) => {
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === idx) btn.classList.add('wrong');
+    else btn.classList.add('disabled');
+  });
+
+  const feedback = document.getElementById('qFeedback');
+  if (idx === q.correct) {
+    score++;
+    feedback.className = 'quiz-feedback show good';
+    feedback.textContent = '✓ Correct! ' + q.feedback;
+  } else {
+    feedback.className = 'quiz-feedback show bad';
+    feedback.textContent = '✗ Niet correct. ' + q.feedback;
+  }
+  document.getElementById('qNextBtn').classList.add('show');
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) showResult();
+  else renderQuestion();
+}
+
+function showResult() {
+  document.getElementById('quizBody').style.display = 'none';
+  const result = document.getElementById('quizResult');
+  result.classList.add('show');
+  document.getElementById('finalScore').textContent = score;
+  let title, msg;
+  if (score === 10) {
+    title = '🏆 Perfecte score! Je bent ScamProof!';
+    msg = 'Ongelofelijk! 10 op 10. Je herkent elke scam feilloos. Deel deze quiz met je vrienden en familie — ze hebben het nodig!';
+  } else if (score >= 7) {
+    title = '👍 Uitstekend gedaan!';
+    msg = `Je scoorde ${score}/10. Je kent de meeste risico's al goed. Lees de uitleg van de foute antwoorden nog eens na om volledig scam-proof te worden.`;
+  } else if (score >= 5) {
+    title = '⚠️ Oefening baart kunst';
+    msg = `Je scoorde ${score}/10. Je kent de basis, maar er zijn nog gevaarlijke blinde vlekken. Lees de fraude-types hierboven opnieuw en doe de quiz opnieuw!`;
+  } else {
+    title = '🚨 Opgelet! Je loopt risico.';
+    msg = `Je scoorde ${score}/10. Geen paniek — bewustzijn is de eerste stap! Lees alle fraudetypes op deze pagina aandachtig door en doe de quiz opnieuw.`;
+  }
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultMsg').textContent = msg;
+}
+
+function restartQuiz() {
+  current = 0; score = 0;
+  document.getElementById('quizBody').style.display = 'block';
+  document.getElementById('quizResult').className = 'quiz-result';
+  renderQuestion();
+}
+
+function downloadLesfiche() {
+  alert('De PDF-lesfiche wordt normaal gehost op de server.\n\nVoor de presentatie: koppel hier de lesfiche die je in Word of Canva hebt gemaakt.');
+}
+
+renderQuestion();
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
